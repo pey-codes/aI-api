@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Rewriter</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; }
+    textarea { width: 100%; height: 120px; padding: 8px; box-sizing: border-box; }
+    button { margin-top: 10px; padding: 10px 20px; cursor: pointer; }
+    #result { margin-top: 20px; padding: 12px; background: #f2f2f2; white-space: pre-wrap; }
+    .error { color: red; }
+  </style>
+</head>
+<body>
+  <h1>AI Rewriter</h1>
+  <p>Paste your text and get a clear, professional version.</p>
+  <textarea id="text" placeholder="Type or paste here..."></textarea>
+  <br>
+  <button id="btn">Rewrite</button>
+  <div id="result"></div>
+
+  <script>
+    const btn = document.getElementById("btn");
+    const result = document.getElementById("result");
+
+    btn.addEventListener("click", async () => {
+      const text = document.getElementById("text").value;
+      result.className = "";
+      result.textContent = "Rewriting...";
+
+      try {
+        const response = await fetch("/rewrite", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: text })
+        });
+        const data = await response.json();
+
+        if (response.ok) {
+          result.textContent = data.rewritten;
+        } else {
+          result.className = "error";
+          result.textContent = "Error: " + (typeof data.detail === "string" ? data.detail : "Please check your text.");
+        }
+      } catch (err) {
+        result.className = "error";
+        result.textContent = "Could not reach the server.";
+      }
+    });
+  </script>
+</body>
+</html>
